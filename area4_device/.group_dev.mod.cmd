@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area4_device/group_dev.mod := printf '%s\n'   group_dev.o | awk '!x[$$0]++ { print("/home/osproject/nexusos-project/area4_device/"$$0) }' > /home/osproject/nexusos-project/area4_device/group_dev.mod

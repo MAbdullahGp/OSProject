@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area4_device/Module.symvers :=  scripts/mod/modpost -M -m -a      -o /home/osproject/nexusos-project/area4_device/Module.symvers -n -T /home/osproject/nexusos-project/area4_device/modules.order -i Module.symvers -e 

@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area4_device/modules.order := {   echo /home/osproject/nexusos-project/area4_device/group_dev.o; :; } > /home/osproject/nexusos-project/area4_device/modules.order

@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area3_memory/Module.symvers :=  scripts/mod/modpost -M -m -a      -o /home/osproject/nexusos-project/area3_memory/Module.symvers -n -T /home/osproject/nexusos-project/area3_memory/modules.order -i Module.symvers -e 

@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area3_memory/modules.order := {   echo /home/osproject/nexusos-project/area3_memory/memstat.o; :; } > /home/osproject/nexusos-project/area3_memory/modules.order
