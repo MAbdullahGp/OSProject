@@ -1,0 +1,130 @@
+================================================================================
+OS LAB FINAL SEMESTER PROJECT REPORT (CLO-2)
+Title: Design, Customization and Recompilation of the Linux Kernel
+OS Name: nexusos | Group: 7 | Kernel: Linux 6.12.121-G7-nexusos
+================================================================================
+
+1. GROUP MEMBERS & AREA OWNERSHIP
+--------------------------------------------------------------------------------
+- Muhammad Abdullah (242744)
+  Area 1: Kernel Build, Boot Banner & Custom System Calls
+- Muhammad Akhtar (242756)
+  Area 2: Process Scheduler (SCHED_RR time slice, /proc/schedinfo_g7, schedtest)
+- Muhammad Faizan Khan (242840)
+  Area 3: Memory Management (/proc/memstat_g7, 80 MB threshold, memtest)
+  Area 4: Device Driver & I/O (/dev/group7, 4 KB buffer, ioctl, devtest)
+
+2. GROUP-SPECIFIC PARAMETERS (G = 7)
+--------------------------------------------------------------------------------
+- Kernel version string : uname -r ends with -G7-nexusos (6.12.121-G7-nexusos)
+- Boot banner (dmesg)   : OS Name: nexusos | Group: 7 | Members: 242744, 242756, 242840
+- SCHED_RR time slice   : ((7 mod 4) + 1) * 50 ms = 200 ms
+- Memory threshold      : 64 + 8 * (7 mod 5) MB = 80 MB per process
+- Device name & buffer  : /dev/group7 with ((7 mod 4) + 1) KB = 4096 bytes
+
+3. STEP-BY-STEP WORK & COMMANDS RUN
+--------------------------------------------------------------------------------
+
+STEP 1: Install Kernel Build Dependencies
+  sudo apt-get update
+  sudo apt-get install -y build-essential libncurses-dev bison flex \
+    libssl-dev libelf-dev bc dwarves git curl wget xz-utils
+
+STEP 2: Download & Extract Linux 6.12.121 LTS Source
+  mkdir -p /home/osproject/kernel-build
+  cd /home/osproject/kernel-build
+  wget -q https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.121.tar.xz
+  tar -xf linux-6.12.121.tar.xz
+  rm linux-6.12.121.tar.xz
+
+STEP 3: Customize Core Kernel Source Files
+  a) Version string (/home/osproject/kernel-build/linux-6.12.121/Makefile):
+     - Set EXTRAVERSION = -G7-nexusos
+  b) Boot banner (/home/osproject/kernel-build/linux-6.12.121/init/main.c):
+     - Added printk(KERN_INFO ...) in start_kernel() after pr_notice("%s", linux_banner)
+       displaying "nexusos", "Group : 7", and "Members : 242744, 242756, 242840".
+  c) SCHED_RR time slice (/home/osproject/kernel-build/linux-6.12.121/include/linux/sched/rt.h):
+     - Changed RR_TIMESLICE from (100 * HZ / 1000) to (200 * HZ / 1000).
+  d) Custom System Calls:
+     - Created /home/osproject/kernel-build/linux-6.12.121/kernel/group7_syscalls.c:
+       * sys_get_proc_info_g7 (463): returns calling process pid, ppid, uid, state,
+         prio, comm via copy_to_user() with -EINVAL and -EFAULT checks.
+       * sys_group7_info (464): returns group_id=7, os_name="nexusos",
+         rr_timeslice_ms=200, mem_threshold_mb=80, dev_buf_kb=4, members.
+       * sys_get_pid_info_g7 (465, bonus): accepts pid_t, validates pid > 0
+         (-EINVAL), finds task (-ESRCH if missing), copies info (-EFAULT).
+     - Registered 463, 464, 465 in arch/x86/entry/syscalls/syscall_64.tbl
+     - Declared prototypes in include/linux/syscalls.h
+     - Added obj-y += group7_syscalls.o in kernel/Makefile
+
+STEP 4: Configure, Compile & Install the Kernel
+  cd /home/osproject/kernel-build/linux-6.12.121
+  cp /boot/config-$(uname -r) .config
+  yes "" | make localmodconfig
+  scripts/config --disable SYSTEM_TRUSTED_KEYS --disable SYSTEM_REVOCATION_KEYS --disable DEBUG_INFO_BTF
+  make olddefconfig
+  make -j$(nproc)
+  sudo make modules_install install
+  -> Built arch/x86/boot/bzImage, installed /lib/modules/6.12.121-G7-nexusos,
+     generated /boot/initrd.img-6.12.121-G7-nexusos, and updated GRUB.
+
+STEP 5: Implement & Build Loadable Kernel Modules and Test Programs
+  Directory: /home/osproject/nexusos-project/
+
+  a) Area 1 (area1_syscalls/syscall_test.c):
+     gcc -Wall -O2 area1_syscalls/syscall_test.c -o area1_syscalls/syscall_test
+
+  b) Area 2 (area2_scheduler/schedinfo.c, schedtest.c, Makefile):
+     - schedinfo.ko creates /proc/schedinfo_g7 listing PID, COMM, NICE, POLICY,
+       NVCSW, NIVCSW, with bonus module params: filter_policy, min_nice, max_nice.
+     - schedtest spawns 5 CPU-bound workers (nice -5, 0, 10; SCHED_RR prio 10, 20)
+       pinned to CPU 0 and prints CPU time & share %.
+     Build command:
+       (cd area2_scheduler && make KDIR=/home/osproject/kernel-build/linux-6.12.121)
+
+  c) Area 3 (area3_memory/memstat.c, memtest.c, Makefile):
+     - memstat.ko creates /proc/memstat_g7 showing Total/Free RAM, and for a PID
+       written to it: Virtual Size, Resident Pages, Memory Areas, Minor/Major Faults.
+       Logs pr_warn() when RSS > 80 MB (runtime configurable via threshold_mb param).
+       Bonus: lists up to 32 VMAs with address range & rwxp/s permissions.
+     - memtest allocates & touches memory in 30 MB steps (up to 120 MB) and prints
+       /proc/memstat_g7 at each step.
+     Build command:
+       (cd area3_memory && make KDIR=/home/osproject/kernel-build/linux-6.12.121)
+
+  d) Area 4 (area4_device/group_dev.c, devtest.c, Makefile):
+     - group_dev.ko registers /dev/group7 (4096-byte buffer) with open, release,
+       read, write, mutex protection, and ioctl (GROUP7_IOC_CLEAR, GROUP7_IOC_GET_COUNT).
+       Bonus: blocking read via wait_queue_head_t + /proc/group7_stats.
+     - devtest forks two concurrent writer processes, reads back data, tests ioctls,
+       and prints /proc/group7_stats.
+     Build command:
+       (cd area4_device && make KDIR=/home/osproject/kernel-build/linux-6.12.121)
+
+STEP 6: Package Deliverables
+  - Copied .config, bzImage, schedinfo.ko, memstat.ko, group_dev.ko,
+    syscall_test.c, schedtest.c, memtest.c, devtest.c, BUILDLOG.md into
+    /home/osproject/G7_package/ and created /home/osproject/G7_Linux_Project.zip.
+
+4. GIT REPOSITORY STRUCTURE (/home/osproject/nexusos-project/.git)
+--------------------------------------------------------------------------------
+  - Initialized with `git init -b main`
+  - Commit a1b59a6 (main): Initialize Group 7 nexusos repository and BUILDLOG.md
+  - Branch `abdullah-242744` (Author: Muhammad Abdullah <242744@students.au.edu.pk>):
+    * Commit 618b245: Area 1: Custom version string, boot banner, and 3 syscalls (242744)
+    * Merged into `main` (commit 1a74b35)
+  - Branch `akhtar-242756` (Author: Muhammad Akhtar <242756@students.au.edu.pk>):
+    * Commit ac5abde: Area 2: SCHED_RR 200ms slice, schedinfo.ko, and schedtest (242756)
+    * Merged into `main` (commit 169c3a5)
+  - Branch `faizan-242840` (Author: Muhammad Faizan Khan <242840@students.au.edu.pk>):
+    * Commit ec0dce6: Area 3 & 4: memstat.ko, memtest, group_dev.ko (/dev/group7), devtest (242840)
+    * Merged into `main` (commit 4344fb1)
+
+5. POST-REBOOT VERIFICATION
+--------------------------------------------------------------------------------
+  1. Reboot into 6.12.121-G7-nexusos:
+       sudo reboot
+  2. Run the automated test script:
+       /home/osproject/nexusos-project/run_all_tests.sh
+  3. Output is saved to /home/osproject/nexusos-project/test_log.txt.
+================================================================================

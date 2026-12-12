@@ -1,0 +1,197 @@
+==========================================
+ Group 7 (nexusos) Full Verification Log
+ Date: Sat Dec 12 06:16:27 PM UTC 2026
+==========================================
+
+[1] Kernel Version (uname -r):
+6.12.121-G7-nexusos
+
+[2] Boot Banner (dmesg):
+[    0.000000] Linux version 6.12.121-G7-nexusos (osproject@osproject) (gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #1 SMP PREEMPT_DYNAMIC Sat Dec 12 17:23:33 UTC 2026
+[    0.000000] ==========================================================
+[    0.000000]  OS Name : nexusos | Group : 7
+[    0.000000]  Members : 242744, 242756, 242840
+[    0.000000] ==========================================================
+[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.12.121-G7-nexusos root=/dev/mapper/ubuntu--vg-ubuntu--lv ro crashkernel=2G-4G:320M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+--
+[    0.023915] PV qspinlock hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.023918] Kernel command line: BOOT_IMAGE=/vmlinuz-6.12.121-G7-nexusos root=/dev/mapper/ubuntu--vg-ubuntu--lv ro crashkernel=2G-4G:320M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M
+[    0.023974] random: crng init done
+[    0.024475] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.024692] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+--
+[    0.546365] usb usb1: Product: OHCI PCI host controller
+[    0.546543] usb usb1: Manufacturer: Linux 6.12.121-G7-nexusos ohci_hcd
+[    0.546800] usb usb1: SerialNumber: 0000:00:06.0
+[    0.547093] hub 1-0:1.0: USB hub found
+[    0.547093] hub 1-0:1.0: 12 ports detected
+--
+[    0.555683] usb usb2: Product: EHCI Host Controller
+[    0.555836] usb usb2: Manufacturer: Linux 6.12.121-G7-nexusos ehci_hcd
+[    0.555940] usb usb2: SerialNumber: 0000:00:0b.0
+[    0.556361] hub 2-0:1.0: USB hub found
+[    0.556525] hub 2-0:1.0: 12 ports detected
+
+[3] Area 1: Custom System Calls Test:
+=== Testing Group 7 Custom System Calls ===
+
+[PASS] get_proc_info_g7:
+  PID   : 1606
+  PPID  : 1594
+  UID   : 1000
+  State : 0
+  Prio  : 120
+  Comm  : syscall_test
+
+[PASS] group7_info:
+  Group ID         : 7
+  OS Name          : nexusos
+  Members          : 242744, 242756, 242840
+  SCHED_RR Slice   : 200 ms
+  Memory Threshold : 80 MB
+  Device Buffer    : 4 KB
+
+[PASS] get_pid_info_g7(1):
+  PID: 1 | Comm: systemd | Prio: 120
+
+[TEST] get_proc_info_g7(NULL) -> ret=-1, errno=22 (Invalid argument)
+[TEST] get_proc_info_g7(0xdeadbeef) -> ret=-1, errno=14 (Bad address)
+[TEST] get_pid_info_g7(-5) -> ret=-1, errno=22 (Invalid argument)
+[TEST] get_pid_info_g7(999999) -> ret=-1, errno=3 (No such process)
+
+[4] Area 2: Scheduler Module & schedtest:
+PID     COMM             NICE  POLICY     NVCSW      NIVCSW    
+------------------------------------------------------------------
+1       systemd          0     NORMAL     1984       863       
+2       kthreadd         0     NORMAL     108        0         
+3       pool_workqueue_  0     NORMAL     5          0         
+4       kworker/R-kvfre  -20   NORMAL     2          0         
+5       kworker/R-rcu_g  -20   NORMAL     2          0         
+6       kworker/R-sync_  -20   NORMAL     2          0         
+7       kworker/R-slub_  -20   NORMAL     2          0         
+8       kworker/R-netns  -20   NORMAL     2          0         
+9       kworker/R-quota  -20   NORMAL     2          0         
+10      kworker/0:0      0     NORMAL     706        27        
+11      kworker/0:0H     -20   NORMAL     310        4         
+12      kworker/0:1      0     NORMAL     24         0         
+13      kworker/u8:0     0     NORMAL     4          0         
+=== Group 7 Scheduler Test (SCHED_RR slice = 200 ms) ===
+Running 5 CPU-bound workers on CPU 0 for 2 seconds...
+
+Worker                 CPU Time (s) CPU Share (%)
+------------------------------------------------
+NORMAL (nice -5)       0.0433       1.47        %
+NORMAL (nice  0)       0.0107       0.36        %
+NORMAL (nice 10)       0.0012       0.04        %
+SCHED_RR (prio 10)     0.9521       32.23       %
+SCHED_RR (prio 20)     1.9467       65.90       %
+
+[5] Area 3: Memory Management Module & memtest:
+=== Group 7 Memory Test (PID: 1627, Threshold: 80 MB) ===
+
+--- Initial state ---
+=== System Memory (Group 7, Threshold: 80 MB) ===
+Total RAM : 3409 MB
+Free RAM  : 2475 MB
+
+=== Process 1627 (memtest) ===
+Virtual Size   : 2768 KB
+Resident Pages : 445 (1 MB)
+Memory Areas   : 23
+Minor Faults   : 94
+Major Faults   : 0
+
+VMAs (Address Range | Perms):
+  00005dad259e4000-00005dad259e5000 r--p
+  00005dad259e5000-00005dad259e6000 r-xp
+
+--- After allocating & touching +30 MB (Total 30 MB) ---
+=== System Memory (Group 7, Threshold: 80 MB) ===
+Total RAM : 3409 MB
+Free RAM  : 2444 MB
+
+=== Process 1627 (memtest) ===
+Virtual Size   : 33492 KB
+Resident Pages : 8125 (31 MB)
+Memory Areas   : 24
+Minor Faults   : 7775
+Major Faults   : 0
+
+VMAs (Address Range | Perms):
+  00005dad259e4000-00005dad259e5000 r--p
+  00005dad259e5000-00005dad259e6000 r-xp
+
+--- After allocating & touching +30 MB (Total 60 MB) ---
+=== System Memory (Group 7, Threshold: 80 MB) ===
+Total RAM : 3409 MB
+Free RAM  : 2413 MB
+
+=== Process 1627 (memtest) ===
+Virtual Size   : 64216 KB
+Resident Pages : 15805 (61 MB)
+Memory Areas   : 24
+Minor Faults   : 15456
+Major Faults   : 0
+
+VMAs (Address Range | Perms):
+  00005dad259e4000-00005dad259e5000 r--p
+  00005dad259e5000-00005dad259e6000 r-xp
+
+--- After allocating & touching +30 MB (Total 90 MB) ---
+=== System Memory (Group 7, Threshold: 80 MB) ===
+Total RAM : 3409 MB
+Free RAM  : 2382 MB
+
+=== Process 1627 (memtest) ===
+Virtual Size   : 94940 KB
+Resident Pages : 23485 (91 MB)
+Memory Areas   : 24
+Minor Faults   : 23137
+Major Faults   : 0
+
+[WARNING] RSS (91 MB) exceeds threshold (80 MB)!
+
+VMAs (Address Range | Perms):
+
+--- After allocating & touching +30 MB (Total 120 MB) ---
+=== System Memory (Group 7, Threshold: 80 MB) ===
+Total RAM : 3409 MB
+Free RAM  : 2350 MB
+
+=== Process 1627 (memtest) ===
+Virtual Size   : 125664 KB
+Resident Pages : 31165 (121 MB)
+Memory Areas   : 24
+Minor Faults   : 30818
+Major Faults   : 0
+
+[WARNING] RSS (121 MB) exceeds threshold (80 MB)!
+
+VMAs (Address Range | Perms):
+[  169.729998] memstat_g7: loaded (/proc/memstat_g7, threshold=80 MB)
+[  169.770545] memstat_g7: WARNING! PID 1627 (memtest) RSS 91 MB exceeds threshold 80 MB
+[  169.770564] memstat_g7: WARNING! PID 1627 (memtest) RSS 91 MB exceeds threshold 80 MB
+[  169.783725] memstat_g7: WARNING! PID 1627 (memtest) RSS 121 MB exceeds threshold 80 MB
+[  169.783743] memstat_g7: WARNING! PID 1627 (memtest) RSS 121 MB exceeds threshold 80 MB
+
+[6] Area 4: Device Driver (/dev/group7) & devtest:
+=== Group 7 Device Driver Test (/dev/group7) ===
+
+Bytes in /dev/group7 after concurrent writes: 150
+Read 150 bytes: [Writer1-msg0] [Writer2-msg0] [Writer2-msg1] [Writer1-msg1] [Writer1-msg2] [Writer2-msg2] [Writer2-msg3] [Writer1-msg3] [Writer1-msg4] [Writer2-msg4] 
+Bytes after GROUP7_IOC_CLEAR: 0
+
+--- /proc/group7_stats ---
+=== /dev/group7 Driver Statistics ===
+Buffer Size   : 4096 bytes
+Current Bytes : 0 bytes
+Total Opens   : 4
+Bytes Read    : 150
+Bytes Written : 150
+
+==========================================
+ All tests completed! Log saved to /home/osproject/nexusos-project/test_log.txt
+==========================================
