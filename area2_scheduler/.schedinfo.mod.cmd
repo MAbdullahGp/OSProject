@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area2_scheduler/schedinfo.mod := printf '%s\n'   schedinfo.o | awk '!x[$$0]++ { print("/home/osproject/nexusos-project/area2_scheduler/"$$0) }' > /home/osproject/nexusos-project/area2_scheduler/schedinfo.mod

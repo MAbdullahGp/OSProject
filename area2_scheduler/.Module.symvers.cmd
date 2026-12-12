@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area2_scheduler/Module.symvers :=  scripts/mod/modpost -M -m -a      -o /home/osproject/nexusos-project/area2_scheduler/Module.symvers -n -T /home/osproject/nexusos-project/area2_scheduler/modules.order -i Module.symvers -e 
