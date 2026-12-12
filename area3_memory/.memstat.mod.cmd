@@ -1,0 +1,1 @@
+savedcmd_/home/osproject/nexusos-project/area3_memory/memstat.mod := printf '%s\n'   memstat.o | awk '!x[$$0]++ { print("/home/osproject/nexusos-project/area3_memory/"$$0) }' > /home/osproject/nexusos-project/area3_memory/memstat.mod
