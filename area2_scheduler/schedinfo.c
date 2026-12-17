@@ -26,6 +26,7 @@ static int max_nice = 19;
 module_param(max_nice, int, 0644);
 MODULE_PARM_DESC(max_nice, "Maximum nice value to display (default 19)");
 
+/* Turn the policy number into a readable name for the table. */
 static const char *policy_name(unsigned int policy)
 {
 	switch (policy) {
@@ -39,6 +40,11 @@ static const char *policy_name(unsigned int policy)
 	}
 }
 
+/*
+ * Build the table when /proc/schedinfo_g7 is read. RCU lets us walk
+ * the process list safely while processes may be exiting. Show only
+ * the processes that match the policy and nice-value filters.
+ */
 static int schedinfo_show(struct seq_file *m, void *v)
 {
 	struct task_struct *task;
@@ -69,6 +75,7 @@ static int schedinfo_show(struct seq_file *m, void *v)
 	return 0;
 }
 
+/* Set up the open file so reads can call schedinfo_show(). */
 static int schedinfo_open(struct inode *inode, struct file *file)
 {
 	return single_open(file, schedinfo_show, NULL);
@@ -81,6 +88,7 @@ static const struct proc_ops schedinfo_fops = {
 	.proc_release = single_release,
 };
 
+/* Create the read-only /proc entry when the module is loaded. */
 static int __init schedinfo_init(void)
 {
 	if (!proc_create(PROC_NAME, 0444, NULL, &schedinfo_fops)) {
@@ -91,6 +99,7 @@ static int __init schedinfo_init(void)
 	return 0;
 }
 
+/* Remove the /proc entry when the module is unloaded. */
 static void __exit schedinfo_exit(void)
 {
 	remove_proc_entry(PROC_NAME, NULL);
